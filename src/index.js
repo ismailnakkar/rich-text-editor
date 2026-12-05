@@ -44,13 +44,7 @@ export function richTextEditor(textarea, {labels = {}} = {}) {
 
     // ProseMirror focuses only an editable view; a read-only one takes focus as a plain element.
     const focus = () => (editor.isEditable ? editor.view.focus() : editor.view.dom.focus());
-    const restore = takeOver(textarea, host, {focus, sync});
+    takeOver(textarea, host, {focus, sync});
 
-    return {
-        editor,
-        destroy() {
-            editor.destroy();
-            restore();
-        },
-    };
+    return editor;
 }

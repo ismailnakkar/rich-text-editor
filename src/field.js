@@ -56,30 +56,18 @@ export function textboxAttributes(textarea) {
 }
 
 /**
- * Hides the textarea and puts the editor after it, or after a label wrapping it (a label holds only phrasing content,
- * and would get every click in the editor). Its labels focus the editor, and a submit syncs its value once more.
- * `required` is lifted meanwhile: hidden, the textarea can't show its message, so an empty one would block the submit.
+ * The editor goes after a wrapping label, not inside it: a label holds only phrasing content and would get every click
+ * in the editor. `required` is lifted: hidden, the textarea can't show its message, so an empty one would block the
+ * submit.
  *
  * @param {HTMLTextAreaElement} textarea
  * @param {HTMLElement} editor
  * @param {{focus: () => void, sync: () => void}} hooks
- * @return {() => void} gives the textarea its place back
  */
 export function takeOver(textarea, editor, {focus, sync}) {
-    const labels = Array.from(textarea.labels);
-    const {form, required} = textarea;
-
     (textarea.closest('label') ?? textarea).after(editor);
     textarea.hidden = true;
     textarea.required = false;
-    labels.forEach((label) => label.addEventListener('click', focus));
-    form?.addEventListener('submit', sync);
-
-    return () => {
-        labels.forEach((label) => label.removeEventListener('click', focus));
-        form?.removeEventListener('submit', sync);
-        editor.remove();
-        textarea.hidden = false;
-        textarea.required = required;
-    };
+    Array.from(textarea.labels).forEach((label) => label.addEventListener('click', focus));
+    textarea.form?.addEventListener('submit', sync);
 }

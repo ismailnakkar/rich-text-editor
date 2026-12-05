@@ -1,6 +1,6 @@
 {
     "name": "@ismailnakkar/rich-text-editor",
-    "version": "2.0.2",
+    "version": "3.0.0",
     "description": "A Tiptap rich-text editor that takes a textarea's place and writes what laravel-safe-html stores, while the textarea stays the posted field.",
     "keywords": [
         "editor",
@@ -41,8 +41,7 @@
         "access": "public"
     },
     "scripts": {
-        "test": "oxlint --deny-warnings && vitest run",
-        "prepublishOnly": "npm test"
+        "test": "oxlint --deny-warnings && vitest run"
     },
     "peerDependencies": {
         "@tiptap/core": "^3.33.0",

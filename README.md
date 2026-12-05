@@ -53,20 +53,15 @@ The textarea's states are read once, when the editor is made:
 
 - `readonly` makes the text read-only, and still focusable. `disabled`, on the textarea or its `<fieldset>`, makes it
   one that can't be focused or edited, since the form won't post it. Either one disables the toolbar.
-- `required` is lifted until `destroy()`: a hidden field can't show the browser's message, so an empty one would block
-  the submit without a word. Validate on the server.
-
-To follow a later change, `destroy()` the editor and call `richTextEditor()` again.
+- `required` is lifted: a hidden field can't show the browser's message, so an empty one would block the submit
+  without a word. Validate on the server.
 
 ## API
 
 | Name | What it is |
 | --- | --- |
-| `richTextEditor(textarea, options?)` | Puts the editor in the textarea's place and returns a `RichTextEditor`. |
+| `richTextEditor(textarea, options?)` | Puts the editor in the textarea's place and returns Tiptap's `Editor`. To change the content from a script, use `editor.commands.setContent(html)`: a value set on the textarea is overwritten on submit. |
 | `options` | A `RichTextOptions`. Its one key, `labels`, holds the app's wording, merged over the English defaults; see [Labels](#labels). |
-| `RichTextEditor.editor` | Tiptap's `Editor`. To change the content from a script, use `editor.commands.setContent(html)`: a value set on the textarea is overwritten on submit. |
-| `RichTextEditor.destroy()` | Removes the editor and shows the textarea again, holding the last edit. |
-| `RichTextEditor` | The type of what `richTextEditor()` returns. |
 | `RichTextOptions` | The type of `options`. |
 | `Labels` | The type of the full set of labels. |
 | `@ismailnakkar/rich-text-editor/style.css` | The stylesheet. |
@@ -151,6 +146,12 @@ Run this package's suite with `npm test`.
 
 ## Upgrading
 
+### From 2.0
+
+- `RichTextEditor.destroy()` is removed: the editor stays for the page's life. Drop any call to it.
+- `richTextEditor()` returns Tiptap's `Editor` instead of `{editor}`, and the `RichTextEditor` type is removed: drop
+  `.editor`.
+
 ### From 1.1
 
 - Two properties now start with `--editors-rich-`, like this editor's other own properties, and keep their defaults.
@@ -161,6 +162,6 @@ Run this package's suite with `npm test`.
 ### From 1.0
 
 - A `readonly` textarea now gives a read-only editor and a disabled one a disabled editor, toolbar included, dimmed by
-  `--editors-disabled-opacity`. Both are read once: a page that changes either later remakes the editor.
+  `--editors-disabled-opacity`. Both are read once, when the editor is made.
 - `required` is lifted while the editor stands in, so an empty field posts instead of silently blocking the submit.
   Validate it on the server.

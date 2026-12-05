@@ -33,7 +33,7 @@ const KEPT_HREFS = [
 
 const editors = [];
 
-afterEach(() => editors.splice(0).forEach((rich) => rich.destroy()));
+afterEach(() => editors.splice(0).forEach((editor) => editor.destroy()));
 
 /** One field in a form, as an app's page holds it. */
 function mount(value, attributes = '', options = undefined) {
@@ -43,11 +43,11 @@ function mount(value, attributes = '', options = undefined) {
     const textarea = document.querySelector('textarea');
     textarea.value = value;
 
-    const rich = richTextEditor(textarea, options);
-    editors.push(rich);
+    const editor = richTextEditor(textarea, options);
+    editors.push(editor);
 
     return {
-        editor: rich.editor,
+        editor,
         textarea,
         button: (label) => document.querySelector(`.editors-rich-toolbar button[aria-label="${label}"]`),
         submit: () => textarea.form.dispatchEvent(new Event('submit')),
@@ -155,19 +155,19 @@ describe('the fields', () => {
 
         expect(document.querySelectorAll('.editors-rich')).toHaveLength(3);
         expect(fields.every((field) => field.hidden && field.nextElementSibling.classList.contains('editors-rich'))).toBe(true);
-        expect([en, fr, ar].map(({editor}) => editor.view.dom.getAttribute('aria-label'))).toEqual(['Content', 'French', 'Arabic']);
+        expect([en, fr, ar].map((editor) => editor.view.dom.getAttribute('aria-label'))).toEqual(['Content', 'French', 'Arabic']);
 
-        fr.editor.commands.setContent('<p>bonjour</p>', {emitUpdate: true});
-        fr.editor.commands.selectAll();
+        fr.commands.setContent('<p>bonjour</p>', {emitUpdate: true});
+        fr.commands.selectAll();
         fields[1].nextElementSibling.querySelector('button[aria-label="Bold"]').click();
-        ar.editor.commands.setContent('<p>مرحبا</p>', {emitUpdate: true});
+        ar.commands.setContent('<p>مرحبا</p>', {emitUpdate: true});
 
         const posted = new FormData(document.querySelector('form'));
 
         expect(posted.get('content')).toBe('');
         expect(posted.get('translations[fr][content]')).toBe('<p><strong>bonjour</strong></p>');
         expect(posted.get('translations[ar][content]')).toBe('<p>مرحبا</p>');
-        expect(en.editor.isActive('bold')).toBe(false);
+        expect(en.isActive('bold')).toBe(false);
     });
 
     it('edits an Arabic field right to left, in its language', () => {
@@ -200,10 +200,6 @@ describe('the fields', () => {
         const {textarea} = mount('', ' required');
 
         expect(textarea.form.checkValidity()).toBe(true);
-
-        editors.pop().destroy();
-
-        expect(textarea.required).toBe(true);
     });
 
     it('is read-only for a readonly textarea and shut for a disabled one, toolbar included', () => {
@@ -240,15 +236,15 @@ describe('the fields', () => {
             + '<span class="sr-only">(required)</span><textarea name="content">&lt;p&gt;Hello&lt;/p&gt;</textarea></label></form>';
 
         const label = document.querySelector('label');
-        const rich = richTextEditor(document.querySelector('textarea'));
-        editors.push(rich);
-        const focus = vi.spyOn(rich.editor.view, 'focus');
+        const editor = richTextEditor(document.querySelector('textarea'));
+        editors.push(editor);
+        const focus = vi.spyOn(editor.view, 'focus');
 
-        expect(rich.editor.view.dom.getAttribute('aria-label')).toBe('Content (required)');
+        expect(editor.view.dom.getAttribute('aria-label')).toBe('Content (required)');
         expect(label.nextElementSibling.classList).toContain('editors-rich');
 
         // Outside the label, a click in the editor is the editor's own.
-        rich.editor.view.dom.querySelector('p').click();
+        editor.view.dom.querySelector('p').click();
         document.querySelector('.editors-rich-button').click();
 
         expect(focus).not.toHaveBeenCalled();
@@ -256,32 +252,6 @@ describe('the fields', () => {
         label.querySelector('.sr-only').click();
 
         expect(focus).toHaveBeenCalled();
-
-        editors.pop().destroy();
-
-        expect(label.querySelector('textarea').hidden).toBe(false);
-        expect(label.nextElementSibling).toBeNull();
-    });
-
-    it('gives the textarea its place back on destroy, holding the last edit', () => {
-        const {editor, textarea, submit} = mount('<p>draft</p>');
-
-        editor.commands.selectAll();
-        editor.commands.toggleItalic();
-        editors.pop().destroy();
-        const view = vi.spyOn(editor, 'view', 'get');
-
-        expect(document.querySelector('.editors-rich')).toBeNull();
-        expect(textarea.hidden).toBe(false);
-        expect(textarea.value).toBe('<p><em>draft</em></p>');
-
-        // Its submit and label listeners are gone.
-        textarea.value = 'typed';
-        submit();
-        document.querySelector('label').click();
-
-        expect(textarea.value).toBe('typed');
-        expect(view).not.toHaveBeenCalled();
     });
 });
 
@@ -377,7 +347,7 @@ describe('typing and pasting', () => {
 
     it('numbers a list typed from 3 as laravel-safe-html stores it: from 1', () => {
         expect(typed('3. step')).toBe('<ol><li><p>step</p></li></ol>');
-        expect(editors.at(-1).editor.view.dom.querySelector('ol').attributes).toHaveLength(0);
+        expect(editors.at(-1).view.dom.querySelector('ol').attributes).toHaveLength(0);
     });
 
     it('keeps what laravel-safe-html keeps from a paste and flattens the rest', () => {
@@ -413,7 +383,7 @@ describe('the toolbar', () => {
             expect(button(label).querySelector('svg').getAttribute('aria-hidden')).toBe('true');
         }
 
-        editors[0].editor.commands.selectAll();
+        editors[0].commands.selectAll();
         button('Bold').click();
         button('Bulleted list').click();
 

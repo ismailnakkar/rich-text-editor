@@ -20,11 +20,5 @@ export interface RichTextOptions {
     labels?: {[Key in keyof Labels]?: string | null};
 }
 
-export interface RichTextEditor {
-    readonly editor: Editor;
-    /** Removes the editor and shows the textarea again, holding the last edit. */
-    destroy(): void;
-}
-
 /** Puts a rich-text editor in the textarea's place; the hidden textarea stays the posted field and holds its HTML. */
-export function richTextEditor(textarea: HTMLTextAreaElement, options?: RichTextOptions): RichTextEditor;
+export function richTextEditor(textarea: HTMLTextAreaElement, options?: RichTextOptions): Editor;
