@@ -45,7 +45,6 @@ describe('style.css', () => {
         expect(Object.keys(defaults).sort()).toEqual([...used].sort());
 
         for (const name of used) {
-            expect(defaults, name).toHaveProperty([name]);
             expect(readme, name).toContain(`\`${name}\``);
         }
     });

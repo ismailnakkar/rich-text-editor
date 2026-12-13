@@ -18,7 +18,7 @@ npm i @ismailnakkar/rich-text-editor
 npm also installs the peer dependencies `@tiptap/core`, `@tiptap/pm` and `@tiptap/starter-kit` (`^3.33.0`). Type
 declarations are included.
 
-On the server, clean what it posts with laravel-safe-html (`^0.2.0`), whose policy the editor mirrors:
+On the server, clean what it posts with laravel-safe-html (`^0.3.0`), whose policy the editor mirrors:
 
 ```bash
 composer require ismailnakkar/laravel-safe-html
@@ -104,7 +104,7 @@ lists keep the browser's markers under a host reset that removes them.
 
 ## The HTML it writes
 
-The editor mirrors the policy of laravel-safe-html **0.2.0** without depending on it, so what it writes is stored as
+The editor mirrors the policy of laravel-safe-html **0.3.0** without depending on it, so what it writes is stored as
 written and reloads unchanged.
 
 - **Elements**: `p`, `br`, `hr`, `strong`, `em`, `u`, `s`, `sub`, `sup`, `code`, `ul`, `ol`, `li`, `blockquote`,

@@ -15,7 +15,7 @@ const EDITOR_BODY = '<p><strong>Bold</strong> and <em>italic</em>, '
     + '<p><a target="_blank" rel="noopener noreferrer" href="https://example.test/api"><code>linked</code></a> '
     + '<strong><code>bold</code></strong></p><ul><li><h3>Item head</h3><p>item</p></li></ul>';
 
-/** What laravel-safe-html 0.2.0 stores for EDITOR_BODY (SafeHtml::clean, run on it). */
+/** What laravel-safe-html 0.3.0 stores for EDITOR_BODY (SafeHtml::clean, run on it). */
 const STORED_BODY = '<p><strong>Bold</strong> and <em>italic</em>, '
     + '<a target="_blank" href="https://example.test/help" rel="noopener noreferrer">a link</a>.<br />Next line.</p>'
     + '<ul><li><p>one</p></li><li><p>two</p></li></ul><ol><li><p>first</p></li></ol>'
@@ -24,7 +24,7 @@ const STORED_BODY = '<p><strong>Bold</strong> and <em>italic</em>, '
     + '<p><a target="_blank" href="https://example.test/api" rel="noopener noreferrer"><code>linked</code></a> '
     + '<strong><code>bold</code></strong></p><ul><li><h3>Item head</h3><p>item</p></li></ul>';
 
-/** Hrefs laravel-safe-html 0.2.0 keeps (each checked with SafeHtml::clean): re-saving must keep every one. */
+/** Hrefs laravel-safe-html 0.3.0 keeps (each checked with SafeHtml::clean): re-saving must keep every one. */
 const KEPT_HREFS = [
     'https://example.test/a b?c d#e f', '/go?to=https://example.test/a b', 'mailto:team@example.test?body=one%0D%0Atwo',
     '//example.test/help', 'https://bücher.test/', 'https://ü.xn--bcher-kva.test/', 'https://ex_ample.test/',
@@ -157,10 +157,10 @@ describe('the fields', () => {
         expect(fields.every((field) => field.hidden && field.nextElementSibling.classList.contains('editors-rich'))).toBe(true);
         expect([en, fr, ar].map((editor) => editor.view.dom.getAttribute('aria-label'))).toEqual(['Content', 'French', 'Arabic']);
 
-        fr.commands.setContent('<p>bonjour</p>', {emitUpdate: true});
+        fr.commands.setContent('<p>bonjour</p>');
         fr.commands.selectAll();
         fields[1].nextElementSibling.querySelector('button[aria-label="Bold"]').click();
-        ar.commands.setContent('<p>مرحبا</p>', {emitUpdate: true});
+        ar.commands.setContent('<p>مرحبا</p>');
 
         const posted = new FormData(document.querySelector('form'));
 
@@ -295,10 +295,10 @@ describe('what it writes', () => {
     });
 
     it('shows what laravel-safe-html stores, without the attributes it drops or forces', () => {
-        // Each body, then what laravel-safe-html 0.2.0 stores for it (SafeHtml::clean, run on it).
+        // Each body, then what laravel-safe-html 0.3.0 stores for it (SafeHtml::clean, run on it).
         const cases = [
             ['<ol start="3" type="a"><li><p>step</p></li></ol>', '<ol><li><p>step</p></li></ol>'],
-            ['<ol style="list-style-type: lower-alpha"><li>a</li></ol>', '<ol><li><p>a</p></li></ol>'],
+            ['<ol style="list-style-type: lower-alpha"><li><p>a</p></li></ol>', '<ol><li><p>a</p></li></ol>'],
             ['<p><a href="https://example.test" target="_self" rel="nofollow" class="x" title="T">x</a></p>',
                 '<p><a href="https://example.test" target="_blank" title="T" rel="noopener noreferrer">x</a></p>'],
             ['<pre><code class="language-js">block</code></pre>', '<pre><code>block</code></pre>'],
