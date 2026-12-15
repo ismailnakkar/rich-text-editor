@@ -188,6 +188,53 @@ describe('the fields', () => {
         expect(document.activeElement).toBe(editor.view.dom);
     });
 
+    it('takes the focus a refused textarea had when it was made, and scrolls it to the middle of the screen', () => {
+        document.body.innerHTML = '<form><label for="content">Content</label>'
+            + '<textarea name="content" id="content" aria-invalid="true"></textarea></form>';
+
+        const textarea = document.querySelector('textarea');
+        const scroll = vi.spyOn(Element.prototype, 'scrollIntoView');
+
+        textarea.focus();
+
+        const editor = richTextEditor(textarea);
+        editors.push(editor);
+
+        expect(document.activeElement).toBe(editor.view.dom);
+        expect(editor.view.dom.getAttribute('aria-invalid')).toBe('true');
+        expect(scroll).toHaveBeenCalledExactlyOnceWith({block: 'center'});
+        expect(scroll.mock.contexts[0]).toBe(editor.view.dom.closest('.editors-rich'));
+    });
+
+    it('takes the focus of a readonly textarea too', () => {
+        document.body.innerHTML = '<form><label for="content">Content</label>'
+            + '<textarea name="content" id="content" readonly></textarea></form>';
+
+        const textarea = document.querySelector('textarea');
+
+        textarea.focus();
+
+        const editor = richTextEditor(textarea);
+        editors.push(editor);
+
+        expect(editor.isEditable).toBe(false);
+        expect(document.activeElement).toBe(editor.view.dom);
+    });
+
+    it('takes no focus the textarea did not have', () => {
+        document.body.innerHTML = '<form><input name="title"><label for="content">Content</label>'
+            + '<textarea name="content" id="content"></textarea></form>';
+
+        const title = document.querySelector('input');
+        const scroll = vi.spyOn(Element.prototype, 'scrollIntoView');
+
+        title.focus();
+        editors.push(richTextEditor(document.querySelector('textarea')));
+
+        expect(document.activeElement).toBe(title);
+        expect(scroll).not.toHaveBeenCalled();
+    });
+
     it('takes the hint, error and required state the textarea carries', () => {
         const {editor} = mount('', ' required aria-describedby="content-hint content-error" aria-invalid="true"');
 

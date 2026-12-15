@@ -55,6 +55,8 @@ The textarea's states are read once, when the editor is made:
   one that can't be focused or edited, since the form won't post it. Either one disables the toolbar.
 - `required` is lifted: a hidden field can't show the browser's message, so an empty one would block the submit
   without a word. Validate on the server.
+- A focused textarea, such as a refused field a script focused on load, hands its focus to the text, and the editor
+  is scrolled to the middle of the screen. Otherwise the editor takes no focus.
 
 ## API
 
@@ -145,6 +147,11 @@ Link button, stub `window.prompt` and `window.alert`.
 Run this package's suite with `npm test`.
 
 ## Upgrading
+
+### From 3.0
+
+- Require `^3.1.0`. Nothing else to change: a textarea focused when the editor is made now hands its focus to the
+  text.
 
 ### From 2.0
 
