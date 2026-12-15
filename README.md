@@ -1,5 +1,8 @@
 # @ismailnakkar/rich-text-editor
 
+> [!IMPORTANT]
+> Moved to [@ismailnakkar/editors](https://github.com/ismailnakkar/editors): import `@ismailnakkar/editors/rich-text`; see its Upgrading section. This package gets no further releases.
+
 A [Tiptap 3](https://tiptap.dev) rich-text editor that takes a `<textarea>`'s place and writes only the HTML
 [laravel-safe-html](https://github.com/ismailnakkar/laravel-safe-html) keeps. The textarea stays in the form, hidden,
 and holds the editor's HTML, so the form still posts it, the page works without JavaScript, and old input refills it.
